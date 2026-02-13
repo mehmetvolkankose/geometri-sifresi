@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üçgen Şifresi - Geometri Oyunu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="background-animation"></div>
+
+    <div class="main-layout" id="main-layout">
+        <!-- SOL PANEL: OYUN -->
+        <div class="game-panel" id="game-panel">
+            <div class="game-container">
+                <!-- Giriş Ekranı -->
+                <div id="start-screen" class="screen active">
+                    <h1 class="game-title">ÜÇGEN<br><span class="highlight">ŞİFRESİ</span></h1>
+                    <p class="game-desc">X'i bulmak için sağdaki tahtayı kullan!</p>
+
+                    <div class="topic-selector">
+                        <label for="topic-select">Konu Seç:</label>
+                        <select id="topic-select">
+                            <option value="mix">Karışık (Tümü)</option>
+                            <option value="angles">Açılar</option>
+                            <option value="inequality">Üçgen Eşitsizliği</option>
+                        </select>
+                    </div>
+
+                    <button id="start-btn" class="btn primary-btn">OYUNA BAŞLA</button>
+                </div>
+
+                <!-- Oyun Ekranı -->
+                <div id="game-screen" class="screen">
+                    <div class="hud">
+                        <div class="score-board">
+                            <span class="label">PUAN:</span>
+                            <span id="score-display">0</span>
+                        </div>
+                        <div class="level-indicator">
+                            <span id="level-display">SEVİYE 1</span>
+                            <!-- Oyun içi konu değiştirme -->
+                            <select id="ingame-topic-select" class="mini-select">
+                                <option value="mix">Karışık</option>
+                                <option value="angles">Açılar</option>
+                                <option value="inequality">Eşitsizlik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="question-area">
+                        <div class="canvas-wrapper">
+                            <canvas id="geometry-canvas" width="400" height="300"></canvas>
+                        </div>
+                        <div class="question-text" id="question-text">
+                            Lütfen x açısını bulunuz.
+                        </div>
+                    </div>
+
+                    <div class="input-area">
+                        <input type="number" id="answer-input" placeholder="?" autocomplete="off">
+                        <button id="submit-btn" class="btn action-btn">GÖNDER</button>
+                        <button id="refresh-btn" class="btn secondary-btn" title="Soruyu Yenile (-10 Puan)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 4v6h-6"></path>
+                                <path d="M1 20v-6h6"></path>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="feedback-message" class="feedback"></div>
+                </div>
+
+                <!-- Bitiş Ekranı -->
+                <div id="end-screen" class="screen">
+                    <h2>OYUN BİTTİ!</h2>
+                    <div class="final-score">
+                        <span>SKORUN</span>
+                        <h3 id="final-score-display">0</h3>
+                    </div>
+                    <p id="motivational-text">Harika iş çıkardın!</p>
+                    <button id="restart-btn" class="btn secondary-btn">YENİDEN OYNA</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESIZER / TOGGLE HANDLE -->
+        <div class="resize-handle" id="resize-handle">
+            <!-- Sol Paneli (Oyun) Kapat/Aç -->
+            <button id="toggle-game-btn" class="toggle-btn left-btn" title="Oyun Alanını Gizle/Göster">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 18L9 12L15 6" />
+                </svg>
+            </button>
+            <!-- Sağ Paneli (Hesaplama) Kapat/Aç -->
+            <button id="toggle-panel-btn" class="toggle-btn right-btn" title="Hesaplama Alanını Gizle/Göster">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18l6-6-6-6" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- SAĞ PANEL: HESAPLAMA (SCRATCHPAD) -->
+        <div class="scratchpad-panel" id="scratchpad-panel">
+            <!-- Mobil için mini kopya canvas -->
+            <div id="mobile-question-preview" class="mobile-only">
+                <canvas id="mini-canvas" width="200" height="150"></canvas>
+                <span id="mobile-question-text">Soru Detayı</span>
+            </div>
+
+            <div class="toolbar">
+                <div class="tool-group">
+                    <button class="tool-btn color-btn active" data-color="#ffffff"
+                        style="background-color: #ffffff;"></button>
+                    <button class="tool-btn color-btn" data-color="#00f5d4" style="background-color: #00f5d4;"></button>
+                    <!-- Neon Mavi -->
+                    <button class="tool-btn color-btn" data-color="#fca311" style="background-color: #fca311;"></button>
+                    <!-- Neon Turuncu -->
+                    <button class="tool-btn color-btn" data-color="#ff00cc" style="background-color: #ff00cc;"></button>
+                    <!-- Neon Pembe -->
+                </div>
+                <div class="tool-group">
+                    <!-- Kronometre -->
+                    <div class="stopwatch-container">
+                        <span id="stopwatch-display" class="stopwatch-display">00:00</span>
+                        <button id="stopwatch-start" class="stopwatch-btn" title="Başlat/Durdur">▶</button>
+                        <button id="stopwatch-reset" class="stopwatch-btn" title="Sıfırla">↺</button>
+                    </div>
+                    <div class="slider-container">
+                        <label for="brush-size">Boyut:</label>
+                        <input type="range" id="brush-size" min="1" max="20" value="3">
+                    </div>
+                    <button id="tool-normal" class="tool-btn mode-btn active">Normal</button>
+                    <button id="tool-neon" class="tool-btn mode-btn">Neon</button>
+                    <button id="tool-eraser" class="tool-btn mode-btn">Silgi</button>
+                    <div class="tool-group">
+                        <button id="toggle-preview-btn" class="tool-btn" title="Soruyu Göster/Gizle">👁️</button>
+                        <button id="tool-clear" class="tool-btn" title="Temizle">🗑️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="draw-area">
+                <canvas id="draw-canvas"></canvas>
+                <div id="draggable-question" class="draggable-question">
+                    <div class="draggable-header">
+                        <h4>Soru Önizleme</h4>
+                        <button id="close-preview-btn" class="close-btn">&times;</button>
+                    </div>
+                    <div class="draggable-question-content">
+                        <canvas id="overlay-canvas" width="200" height="150"
+                            style="background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 10px;"></canvas>
+                        <div id="draggable-text">
+                            <!-- Soru içeriği buraya gelecek -->
+                        </div>
+                    </div>
+                </div>
+                <div class="pad-hint">Hesaplama Alanı</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

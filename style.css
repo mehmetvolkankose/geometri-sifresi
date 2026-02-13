@@ -1,0 +1,864 @@
+:root {
+    --bg-color: #0f0c29;
+    --primary-color: #7b2cbf;
+    /* Mor */
+    --secondary-color: #fca311;
+    /* Turuncu */
+    --accent-color: #00f5d4;
+    /* Neon Turkuaz */
+    --text-color: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --font-main: 'Outfit', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: #0a1520;
+    background-image:
+        linear-gradient(rgba(0, 245, 212, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 212, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--text-color);
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+}
+
+.main-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- SOL PANEL: Oyun --- */
+.game-panel {
+    flex: 1;
+    min-width: 0;
+    /* Min-width 0 yaparak tamamen kapanabilmesini sağlıyoruz */
+    display: flex;
+    flex-direction: column;
+    /* Dikey yığın */
+    align-items: center;
+    /* Yatay merkezle */
+    justify-content: flex-start;
+    /* EN ÜSTTEN BAŞLA */
+    padding: 1.5rem 1rem;
+    border-right: 1px solid rgba(0, 245, 212, 0.1);
+    background: rgba(10, 21, 32, 0.8);
+    transition: flex 0.3s ease;
+    /* grow yerine flex */
+    overflow: hidden;
+    /* Taşmayı engelle */
+    position: relative;
+}
+
+/* --- ARA (RESIZE HANDLE) --- */
+.resize-handle {
+    width: 6px;
+    /* İnce */
+    background: transparent;
+    /* Şeffaf */
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 20;
+    margin-left: -3px;
+    /* Ortalamak için */
+    margin-right: -3px;
+    transition: background 0.3s, left 0.3s, right 0.3s;
+}
+
+/* Panel kapandığında handle en kenara yaslansın */
+.main-layout:has(.game-panel.collapsed) .resize-handle {
+    margin-left: 0;
+}
+
+.main-layout:has(.scratchpad-panel.collapsed) .resize-handle {
+    margin-right: 0;
+}
+
+.resize-handle:hover {
+    background: rgba(0, 245, 212, 0.2);
+    /* Üzerine gelince hafif belli olsun */
+}
+
+/* Şeffaflaştırılmış Toggle Butonu */
+.toggle-btn {
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    width: 24px;
+    height: 48px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 21;
+    transition: all 0.3s;
+    backdrop-filter: blur(4px);
+}
+
+.toggle-btn:hover {
+    background: var(--accent-color);
+    color: #000;
+}
+
+.toggle-btn.left-btn {
+    top: 30%;
+    /* Üst kısımda sol panel butonu */
+}
+
+.toggle-btn.right-btn {
+    top: 50%;
+    /* Orta kısımda sağ panel butonu */
+}
+
+.left-btn svg,
+.right-btn svg {
+    transition: transform 0.3s;
+}
+
+/* Sol (Oyun) panel kapalıyken ok yönünü değiştir */
+.game-panel.collapsed+.resize-handle .left-btn svg {
+    transform: rotate(180deg);
+}
+
+/* Sağ (Hesaplama) panel kapalıyken ok yönünü değiştir */
+.resize-handle.collapsed .right-btn svg {
+    transform: rotate(180deg);
+}
+
+/* --- KONU SEÇİMİ --- */
+.topic-selector {
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+select {
+    padding: 0.8rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: var(--font-main);
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+}
+
+select option {
+    background: #0f0c29;
+    color: white;
+}
+
+.mini-select {
+    padding: 0.3rem;
+    font-size: 0.9rem;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* --- MOBİL ÖZEL --- */
+.mobile-only {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .main-layout {
+        flex-direction: column;
+        overflow: hidden;
+        /* Dikey kaydırmayı engelle, paneller kendi içinde çözsün */
+    }
+
+    /* Oyun Paneli üstte ve dikey olarak boyutlanabilir */
+    .game-panel {
+        width: 100% !important;
+        flex: 0 0 50vh;
+        /* Başlangıç yüksekliği yarı ekran */
+        border-right: none;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        min-height: 200px;
+        order: 1;
+    }
+
+    /* Oyun paneli gizleme butonunu mobilde sakla (İstek: işlem yeri kapatılmasın) */
+    .toggle-game-btn,
+    #toggle-game-btn {
+        display: none !important;
+    }
+
+    /* Resize handle mobilde YATAY bir çubuk olacak */
+    .resize-handle {
+        width: 100% !important;
+        height: 24px !important;
+        /* Tutması daha kolay olsun */
+        cursor: row-resize !important;
+        margin: 0 !important;
+        background: #1a1a1a;
+        border-top: 1px solid #333;
+        border-bottom: 1px solid #333;
+        position: relative !important;
+        order: 2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        pointer-events: auto !important;
+    }
+
+    .resize-handle::after {
+        content: "";
+        width: 40px;
+        height: 4px;
+        background: #555;
+        border-radius: 2px;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .toggle-btn {
+        pointer-events: auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        box-shadow: 0 0 15px var(--primary-color);
+        display: none !important;
+        /* Mobilde toggle butonları şimdilik kısıtlı olsun */
+    }
+
+    /* Scratchpad Panel - Artık fixed değil, normal flex elemanı */
+    .scratchpad-panel {
+        width: 100% !important;
+        flex: 1 1 auto;
+        /* Kalan alanı kapla */
+        height: auto !important;
+        border-top: none;
+        order: 3;
+    }
+
+    .mobile-only-flex {
+        display: none !important;
+        /* Eski tutamaç silindi, yeni resize-handle kullanılacak */
+    }
+
+    /* Mobil Preview (Canvas kopyası) */
+    .mobile-only {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 5px;
+        background: rgba(0, 0, 0, 0.8);
+        position: absolute;
+        top: 60px;
+        /* Toolbar'ın altı */
+        left: 0;
+        width: 100%;
+        z-index: 5;
+        border-bottom: 1px solid #333;
+    }
+
+    #mini-canvas {
+        background: transparent;
+        width: 120px;
+        height: 80px;
+    }
+
+    #mobile-question-text {
+        font-size: 0.9rem;
+        color: #fff;
+    }
+}
+
+/* --- SAĞ PANEL: Hesaplama (Scratchpad) --- */
+.scratchpad-panel {
+    width: 40%;
+    /* Başlangıç genişliği */
+    min-width: 0;
+    background-color: #1e1e1e;
+    /* Koyu Gri */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    /* Kareli defter boyutu */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    cursor: crosshair;
+    overflow: hidden;
+    transition: width 0.3s ease, flex 0.3s ease, height 0.3s ease;
+}
+
+/* Bir panel kapandığında diğeri tüm alanı kaplasın */
+.game-panel.collapsed+.resize-handle+.scratchpad-panel {
+    flex: 1 !important;
+    width: 100% !important;
+}
+
+.scratchpad-panel.collapsed {
+    width: 0 !important;
+    flex: 0 0 0 !important;
+    padding: 0 !important;
+    display: none;
+}
+
+.mobile-only-flex {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-only-flex {
+        display: flex;
+        height: 40px;
+        /* Biraz daha geniş, tutması kolay */
+        width: 100%;
+        background: #252525;
+        justify-content: center;
+        align-items: center;
+        cursor: row-resize;
+        touch-action: none;
+        /* Önemli: Browser kaydırmasını engeller */
+        border-bottom: 2px solid #333;
+        z-index: 10;
+    }
+
+    .handle-bar {
+        width: 60px;
+        height: 6px;
+        background: #555;
+        border-radius: 3px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .scratchpad-panel {
+        transition: height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+}
+
+/* Panel Toggle Butonları */
+/* Eski .toggle-side-btn stilleri kaldırıldı, .toggle-btn kullanılıyor */
+
+/* Panel Gizleme Sınıfları */
+.game-panel.collapsed {
+    flex: 0 0 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-right: none;
+    display: none;
+    /* Boşluk oluşmaması için tamamen gizle */
+}
+
+.game-panel.collapsed .game-container {
+    display: none;
+}
+
+/* Sürüklenebilir Soru Paneli */
+.draggable-question {
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    background: rgba(20, 20, 25, 0.85);
+    /* Hafif transparan koyu zemin */
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    display: block;
+    /* Başlangıçta görünür */
+    cursor: move;
+    /* Sürükleme imleci */
+    z-index: 100;
+    user-select: none;
+    min-width: 200px;
+    backdrop-filter: blur(5px);
+}
+
+.draggable-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 5px;
+}
+
+.draggable-question h4 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--accent-color);
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 5px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.close-btn:hover {
+    opacity: 1;
+    color: var(--secondary-color);
+}
+
+.draggable-question-content {
+    color: #fff;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.canvas-container {
+    width: 100%;
+    height: 150px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#overlay-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Kronometre */
+.stopwatch-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-right: 10px;
+}
+
+.stopwatch-display {
+    font-family: monospace;
+    font-size: 1.1rem;
+    color: var(--secondary-color);
+    min-width: 60px;
+    text-align: center;
+}
+
+.stopwatch-btn {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0 5px;
+    transition: color 0.2s;
+}
+
+.stopwatch-btn:hover {
+    color: #fff;
+}
+
+.question-overlay.visible {
+    display: block;
+}
+
+.question-overlay img {
+    max-width: 200px;
+    background: white;
+    border-radius: 5px;
+}
+
+/* Slider ve Ekstra Kontroller */
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    font-size: 0.8rem;
+}
+
+input[type=range] {
+    width: 80px;
+    accent-color: var(--accent-color);
+}
+
+
+.toolbar {
+    height: 60px;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    border-bottom: 1px solid #333;
+    z-index: 10;
+}
+
+.tool-group {
+    display: flex;
+    gap: 10px;
+}
+
+.tool-btn {
+    background: #000;
+    color: #fff;
+    border: 1px solid #333;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-family: var(--font-main);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tool-btn:hover {
+    background: #111;
+    border-color: var(--accent-color);
+}
+
+.color-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+}
+
+.color-btn.active {
+    transform: scale(1.2);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.mode-btn {
+    background: #000;
+    color: #aaa;
+    padding: 5px 15px;
+}
+
+.mode-btn:hover {
+    background: #333;
+}
+
+.mode-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.draw-area {
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
+    background-color: #1e1e1e;
+    /* Koyu Gri */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 25px 25px;
+    /* Kareli defter boyutu */
+}
+
+#draw-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+}
+
+.pad-hint {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    color: rgba(255, 255, 255, 0.1);
+    font-size: 2rem;
+    pointer-events: none;
+    font-weight: 700;
+}
+
+/* Eski animasyonlu arkaplanı kaldırıyoruz veya grid üzerine hafif bir efekt ekleyebiliriz */
+.background-animation {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(123, 44, 191, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 2rem;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.screen.active {
+    display: flex;
+    opacity: 1;
+    z-index: 10;
+}
+
+/* Giriş Ekranı */
+.game-title {
+    font-size: 4rem;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 10px rgba(123, 44, 191, 0.5);
+}
+
+.game-title .highlight {
+    color: var(--accent-color);
+    font-weight: 700;
+}
+
+.game-desc {
+    font-size: 1.2rem;
+    margin-bottom: 3rem;
+    opacity: 0.8;
+}
+
+/* Butonlar */
+.btn {
+    padding: 1rem 3rem;
+    border: none;
+    border-radius: 50px;
+    font-family: var(--font-main);
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.primary-btn {
+    background: linear-gradient(45deg, var(--primary-color), #9d4edd);
+    color: white;
+    box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+}
+
+.primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(123, 44, 191, 0.6);
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 2px solid var(--accent-color);
+    color: var(--accent-color);
+}
+
+.secondary-btn:hover {
+    background: var(--accent-color);
+    color: #000;
+}
+
+.action-btn {
+    background: var(--secondary-color);
+    color: #000;
+    padding: 0.8rem 2rem;
+}
+
+/* Oyun Ekranı */
+.hud {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.score-board,
+.level-indicator {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.question-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+#game-screen {
+    width: 100%;
+    max-width: 600px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin: 0 auto;
+}
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+}
+
+.question-area {
+    flex: 1;
+    /* Esnek alan: Canvas buraya sığacak */
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+}
+
+.canvas-wrapper {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 20px;
+    padding: 1rem;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    flex: 1;
+    /* Mevcut alanı doldur */
+    min-height: 200px;
+    max-height: 50vh;
+    /* Çok devleşmesin */
+    position: relative;
+    overflow: hidden;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+.question-text {
+    font-size: 1.15rem;
+    color: var(--accent-color);
+    text-align: center;
+    padding: 0.5rem;
+    line-height: 1.4;
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.input-area {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem 0;
+    flex-shrink: 0;
+}
+
+/* Geri Bildirim */
+.feedback {
+    height: 30px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.feedback.correct {
+    color: #00ff00;
+    text-shadow: 0 0 10px #00ff00;
+}
+
+.feedback.wrong {
+    color: #ff0000;
+    /* Kırmızı ama neon */
+    text-shadow: 0 0 10px #ff0000;
+    animation: shake 0.5s;
+}
+
+@keyframes shake {
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(5px);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Bitiş Ekranı */
+.final-score {
+    margin: 2rem 0;
+}
+
+.final-score h3 {
+    font-size: 5rem;
+    color: var(--secondary-color);
+    line-height: 1;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .game-title {
+        font-size: 3rem;
+    }
+
+    .canvas-wrapper {
+        padding: 0.5rem;
+    }
+
+    #answer-input {
+        width: 100px;
+    }
+}
